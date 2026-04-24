@@ -1,0 +1,174 @@
+================================================================================
+  NEXATECH INDUSTRIES - DASHBOARD RH
+  Mesures DAX Complet
+================================================================================
+
+Ce fichier contient l'ensemble des mesures et colonnes calculees a creer dans
+Power BI Desktop pour reproduire le tableau de bord RH NexaTech Industries.
+
+================================================================================
+TABLE : Employes
+================================================================================
+
+--- MESURES ---
+
+Nb Employes = DISTINCTCOUNT(Employes[ID_Employe])
+
+Nb Employes Actifs = 
+    CALCULATE(
+        DISTINCTCOUNT(Employes[ID_Employe]),
+        Employes[Statut] = "Actif"
+    )
+
+Taux Retention = 
+    DIVIDE(
+        [Nb Employes Actifs],
+        [Nb Employes],
+        0
+    ) 
+
+Salaire Moyen = AVERAGE(Employes[Salaire_Base_Annuel])
+
+Salaire Median = MEDIAN(Employes[Salaire_Base_Annuel])
+
+Age Moyen = AVERAGE(Employes[Age])
+
+Anciennete Moyenne = AVERAGE(Employes[Anciennete_Annees])
+
+Budget RH par Employe = 
+    DIVIDE(
+        SUM(Departements[Budget_Annuel]),
+        [Nb Employes],
+        0
+    )
+
+--- COLONNES CALCULEES ---
+
+Categorie Seniorite = 
+    SWITCH(TRUE(),
+        Employes[Anciennete_Annees] < 2, "Nouveau",
+        Employes[Anciennete_Annees] < 5, "Junior",
+        Employes[Anciennete_Annees] < 10, "Confirme",
+        "Senior"
+    )
+
+Plage Salariale = 
+    SWITCH(TRUE(),
+        Employes[Salaire_Base_Annuel] < 35000, "< 35K",
+        Employes[Salaire_Base_Annuel] < 50000, "35K - 50K",
+        Employes[Salaire_Base_Annuel] < 70000, "50K - 70K",
+        Employes[Salaire_Base_Annuel] < 90000, "70K - 90K",
+        "90K+"
+    )
+
+================================================================================
+TABLE : Recrutement
+================================================================================
+
+Cout Total Recrutement = SUM(Recrutement[Cout_Recrutement_EUR])
+
+Cout Moyen Recrutement = AVERAGE(Recrutement[Cout_Recrutement_EUR])
+
+Nombre Recrutements = COUNTROWS(Recrutement)
+
+Recrutements Pourvus = 
+    CALCULATE(
+        COUNTROWS(Recrutement),
+        Recrutement[Statut] = "Pourvu"
+    )
+
+Taux Pourvu = 
+    DIVIDE([Recrutements Pourvus], [Nombre Recrutements], 0) 
+
+Moyenne Candidatures = AVERAGE(Recrutement[Nombre_Candidatures])
+
+================================================================================
+TABLE : Performances
+================================================================================
+
+Note Performance Moyenne = AVERAGE(Performances[Note_Globale])
+
+Note Performance Mediane = MEDIAN(Performances[Note_Globale])
+
+Nombre Evaluations = COUNTROWS(Performances)
+
+Nombre Promotions = 
+    CALCULATE(
+        COUNTROWS(Performances),
+        Performances[Promotion] = "Oui"
+    )
+
+Taux Promotion = 
+    DIVIDE([Nombre Promotions], [Nombre Evaluations], 0) * 100
+
+Objectifs Moyens = AVERAGE(Performances[Objectifs_Atteints_Pct])
+
+================================================================================
+TABLE : Formations
+================================================================================
+
+Cout Total Formations = SUM(Formations[Cout_EUR])
+
+Cout Moyen Formation = AVERAGE(Formations[Cout_EUR])
+
+Heures Formation Total = SUM(Formations[Duree_Heures])
+
+Heures Formation Moyenne = AVERAGE(Formations[Duree_Heures])
+
+Nombre Formations = COUNTROWS(Formations)
+
+Formations Reussies = 
+    CALCULATE(
+        COUNTROWS(Formations),
+        Formations[Resultat] = "Reussi"
+    )
+
+Taux Reussite Formations = 
+    DIVIDE(
+        [Formations Reussies],
+        [Nombre Formations],
+        0
+    ) 
+
+================================================================================
+TABLE : Absences
+================================================================================
+
+Jours Absence Total = SUM(Absences[Duree_Jours])
+
+Jours Absence Moyen = AVERAGE(Absences[Duree_Jours])
+
+Nombre Absences = COUNTROWS(Absences)
+
+Taux Absenteisme = 
+    VAR TotalJoursAbsences = SUM(Absences[Duree_Jours])
+    VAR TotalJoursOuvrables = [Nb Employes Actifs] * 220
+    RETURN
+        DIVIDE(TotalJoursAbsences, TotalJoursOuvrables, 0) 
+
+Absences Justifiees = 
+    CALCULATE(
+        SUM(Absences[Duree_Jours]),
+        Absences[Justifie] = "Oui"
+    )
+
+Taux Absences Justifiees = 
+    DIVIDE([Absences Justifiees], [Jours Absence Total], 0) * 100
+
+================================================================================
+TABLE : Salaires
+================================================================================
+
+Salaire Annuel Total = SUM(Salaires[Salaire_Annuel])
+
+Salaire Annuel Moyen = AVERAGE(Salaires[Salaire_Annuel])
+
+================================================================================
+TABLE : Departements
+================================================================================
+
+Budget Total = SUM(Departements[Budget_Annuel])
+
+================================================================================
+  Fin du fichier - NexaTech Industries Dashboard RH
+================================================================================
